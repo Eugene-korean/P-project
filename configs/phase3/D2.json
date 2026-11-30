@@ -1,0 +1,26 @@
+{
+  "stage": "D2",
+  "title": "Context Size에 따른 LLM 메모리 사용량 비교",
+  "purpose": "동일한 모델에서 Context Size를 단계적으로 증가시키며 KV Cache 할당량과 메모리 사용량의 변화 관계를 분석한다.",
+  "common": {
+    "model": "qwen",
+    "lengths": "512",
+    "repeats": 1,
+    "threads": 8,
+    "cores": 8,
+    "storage": "raw,lz4",
+    "cache": "cold",
+    "evict": "drop",
+    "n_predict": 32,
+    "warmup": 0,
+    "measure_disk": true,
+    "server_verbosity": 4,
+    "swap_max": "0"
+  },
+  "conditions": [
+    {"name": "ctx1024", "args": {"ctx": 1024}},
+    {"name": "ctx2048", "args": {"ctx": 2048}},
+    {"name": "ctx4096", "args": {"ctx": 4096}},
+    {"name": "ctx8192", "args": {"ctx": 8192}}
+  ]
+}
