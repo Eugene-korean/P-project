@@ -1,0 +1,106 @@
+{
+  "stage": "D1",
+  "title": "M1 메모리 상한 × swap 없음",
+  "purpose": "4,096토큰 고정. 모델별 필요 메모리(2차 실측: llama 1424M, qwen 612M)의 100/85/70/55/40%로 상한을 걸어 재계산·복원 시간, PSI, swap 입출력, OOM을 측정한다. mem_high는 걸지 않는다(상한 하나만 변수). swap 없음 (iPhone형: 넘치면 강제 종료). qwen 40%는 최소값 256M 제한으로 256M(42%).",
+  "common": {
+    "model": "llama",
+    "lengths": "4096",
+    "repeats": 5,
+    "threads": 8,
+    "cores": 8,
+    "storage": "raw",
+    "cache": "cold",
+    "evict": "drop",
+    "n_predict": 32,
+    "warmup": 2,
+    "measure_disk": false,
+    "ctx": 4192,
+    "server_verbosity": 4,
+    "swap_max": "0",
+    "drop_caches_before_server": true
+  },
+  "conditions": [
+    {
+      "name": "llama_nolimit",
+      "args": {
+        "model": "llama"
+      }
+    },
+    {
+      "name": "llama_p100",
+      "args": {
+        "model": "llama",
+        "mem_limit": "1424M"
+      }
+    },
+    {
+      "name": "llama_p85",
+      "args": {
+        "model": "llama",
+        "mem_limit": "1210M"
+      }
+    },
+    {
+      "name": "llama_p70",
+      "args": {
+        "model": "llama",
+        "mem_limit": "997M"
+      }
+    },
+    {
+      "name": "llama_p55",
+      "args": {
+        "model": "llama",
+        "mem_limit": "783M"
+      }
+    },
+    {
+      "name": "llama_p40",
+      "args": {
+        "model": "llama",
+        "mem_limit": "570M"
+      }
+    },
+    {
+      "name": "qwen_nolimit",
+      "args": {
+        "model": "qwen"
+      }
+    },
+    {
+      "name": "qwen_p100",
+      "args": {
+        "model": "qwen",
+        "mem_limit": "612M"
+      }
+    },
+    {
+      "name": "qwen_p85",
+      "args": {
+        "model": "qwen",
+        "mem_limit": "520M"
+      }
+    },
+    {
+      "name": "qwen_p70",
+      "args": {
+        "model": "qwen",
+        "mem_limit": "428M"
+      }
+    },
+    {
+      "name": "qwen_p55",
+      "args": {
+        "model": "qwen",
+        "mem_limit": "337M"
+      }
+    },
+    {
+      "name": "qwen_p40",
+      "args": {
+        "model": "qwen",
+        "mem_limit": "256M"
+      }
+    }
+  ]
+}
