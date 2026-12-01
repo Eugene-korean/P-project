@@ -82,6 +82,16 @@ def collect(state_path):
     for ph in PHASES:
         m.add("kvb_phase", 1 if ph == cur else 0, {"phase": ph},
               help_="현재 구간 (Grafana state timeline용)")
+    m.add("kvb_phase_index", PHASES.index(cur) if cur in PHASES else 0,
+          help_="현재 구간 번호 0=idle 1=warmup 2=prefill 3=save 4=reference 5=evict 6=restore 7=resume")
+    if st.get("res_n"):
+        lab = {"model": run["model"], "condition": run["condition"]}
+        m.add("kvb_result_ms", st.get("res_recompute_ms"), dict(lab, kind="recompute"),
+              help_="이 조건의 평균 시간(ms). recompute = 재계산, restore = 복원(raw cold)")
+        m.add("kvb_result_ms", st.get("res_restore_ms"), dict(lab, kind="restore"))
+        if st.get("res_restore_ms"):
+            m.add("kvb_result_speedup", round(st["res_recompute_ms"] / st["res_restore_ms"], 2), lab,
+                  help_="재계산 / 복원 (몇 배 빠른가)")
 
     # 시스템 전체
     sysm = cgmem.read_system()

@@ -3,8 +3,7 @@
   "title": "KV Bench · 메모리 압박 (M1)",
   "tags": [
     "kvbench",
-    "M1",
-    "M5"
+    "M1"
   ],
   "timezone": "browser",
   "refresh": "5s",
@@ -13,57 +12,16 @@
     "to": "now"
   },
   "schemaVersion": 39,
-  "version": 1,
+  "version": 3,
   "templating": {
-    "list": [
-      {
-        "name": "model",
-        "type": "query",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "kvb-prom"
-        },
-        "query": {
-          "query": "label_values(kvb_cg_memory_current_bytes, model)",
-          "refId": "m"
-        },
-        "includeAll": true,
-        "multi": true,
-        "current": {
-          "text": "All",
-          "value": "$__all"
-        },
-        "refresh": 2,
-        "allValue": ".*"
-      },
-      {
-        "name": "condition",
-        "type": "query",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "kvb-prom"
-        },
-        "query": {
-          "query": "label_values(kvb_cg_memory_current_bytes, condition)",
-          "refId": "c"
-        },
-        "includeAll": true,
-        "multi": true,
-        "current": {
-          "text": "All",
-          "value": "$__all"
-        },
-        "refresh": 2,
-        "allValue": ".*"
-      }
-    ]
+    "list": []
   },
   "panels": [
     {
       "id": 1,
       "type": "stat",
-      "title": "현재 실험",
-      "description": "run_bench.py가 쓰는 상태 파일 기준",
+      "title": "현재 조건",
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "kvb-prom"
@@ -71,7 +29,7 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 24,
+        "w": 8,
         "h": 3
       },
       "targets": [
@@ -82,25 +40,7 @@
             "uid": "kvb-prom"
           },
           "expr": "kvb_run_info",
-          "legendFormat": "{{stage}} / {{condition}} / {{model}}"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "kvb-prom"
-          },
-          "expr": "kvb_n_tokens",
-          "legendFormat": "토큰"
-        },
-        {
-          "refId": "C",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "kvb-prom"
-          },
-          "expr": "kvb_rep",
-          "legendFormat": "반복"
+          "legendFormat": "{{condition}}"
         }
       ],
       "fieldConfig": {
@@ -110,21 +50,165 @@
         "overrides": []
       },
       "options": {
-        "textMode": "value_and_name",
+        "textMode": "name",
         "colorMode": "none",
         "graphMode": "none",
+        "justifyMode": "center",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "fields": "",
+          "values": false
         }
       }
     },
     {
       "id": 2,
+      "type": "stat",
+      "title": "메모리 상한",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kvb-prom"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 5,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kvb-prom"
+          },
+          "expr": "max(kvb_cg_memory_max_bytes)",
+          "legendFormat": "상한"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "없음",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "지금 하는 일",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kvb-prom"
+      },
+      "gridPos": {
+        "x": 13,
+        "y": 0,
+        "w": 11,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kvb-prom"
+          },
+          "expr": "kvb_phase_index",
+          "legendFormat": "구간"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "대기",
+                  "color": "#404040",
+                  "index": 0
+                },
+                "1": {
+                  "text": "준비",
+                  "color": "#808080",
+                  "index": 1
+                },
+                "2": {
+                  "text": "재계산 (prefill)",
+                  "color": "red",
+                  "index": 2
+                },
+                "3": {
+                  "text": "저장",
+                  "color": "blue",
+                  "index": 3
+                },
+                "4": {
+                  "text": "기준 답변",
+                  "color": "purple",
+                  "index": 4
+                },
+                "5": {
+                  "text": "캐시 비우기",
+                  "color": "#808080",
+                  "index": 5
+                },
+                "6": {
+                  "text": "복원",
+                  "color": "green",
+                  "index": 6
+                },
+                "7": {
+                  "text": "복원 후 이어서",
+                  "color": "green",
+                  "index": 7
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
       "type": "state-timeline",
-      "title": "구간 (prefill / save / restore / resume)",
-      "description": "이 구간 위아래로 그래프를 맞춰 보면 '어느 구간에서 메모리 압박이 생겼나'를 볼 수 있음",
+      "title": "구간",
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "kvb-prom"
@@ -133,7 +217,7 @@
         "x": 0,
         "y": 3,
         "w": 24,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -142,37 +226,97 @@
             "type": "prometheus",
             "uid": "kvb-prom"
           },
-          "expr": "kvb_phase == 1",
-          "legendFormat": "{{phase}}"
+          "expr": "kvb_phase_index",
+          "legendFormat": "구간"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "none"
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "대기",
+                  "color": "#404040",
+                  "index": 0
+                },
+                "1": {
+                  "text": "준비",
+                  "color": "#808080",
+                  "index": 1
+                },
+                "2": {
+                  "text": "재계산 (prefill)",
+                  "color": "red",
+                  "index": 2
+                },
+                "3": {
+                  "text": "저장",
+                  "color": "blue",
+                  "index": 3
+                },
+                "4": {
+                  "text": "기준 답변",
+                  "color": "purple",
+                  "index": 4
+                },
+                "5": {
+                  "text": "캐시 비우기",
+                  "color": "#808080",
+                  "index": 5
+                },
+                "6": {
+                  "text": "복원",
+                  "color": "green",
+                  "index": 6
+                },
+                "7": {
+                  "text": "복원 후 이어서",
+                  "color": "green",
+                  "index": 7
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#404040",
+                "value": null
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
         "showValue": "never",
         "mergeValues": true,
+        "rowHeight": 0.9,
         "legend": {
           "showLegend": false
         }
       }
     },
     {
-      "id": 3,
+      "id": 5,
       "type": "timeseries",
-      "title": "메모리 사용량 vs 상한",
-      "description": "",
+      "title": "① 메모리: 상한을 내리면 모델 파일(file)만 줄어든다",
+      "description": "상한(빨간 점선)이 계단처럼 내려간다. anon은 그대로, file만 줄어든다",
       "datasource": {
         "type": "prometheus",
         "uid": "kvb-prom"
       },
       "gridPos": {
         "x": 0,
-        "y": 7,
-        "w": 12,
+        "y": 6,
+        "w": 24,
         "h": 9
       },
       "targets": [
@@ -182,8 +326,8 @@
             "type": "prometheus",
             "uid": "kvb-prom"
           },
-          "expr": "kvb_cg_memory_current_bytes{model=~\"$model\",condition=~\"$condition\"}",
-          "legendFormat": "사용량"
+          "expr": "max(kvb_cg_memory_max_bytes)",
+          "legendFormat": "상한"
         },
         {
           "refId": "B",
@@ -191,8 +335,8 @@
             "type": "prometheus",
             "uid": "kvb-prom"
           },
-          "expr": "kvb_cg_memory_max_bytes{model=~\"$model\",condition=~\"$condition\"}",
-          "legendFormat": "상한(memory.max)"
+          "expr": "max(kvb_cg_memory_current_bytes)",
+          "legendFormat": "사용량"
         },
         {
           "refId": "C",
@@ -200,8 +344,8 @@
             "type": "prometheus",
             "uid": "kvb-prom"
           },
-          "expr": "kvb_cg_stat_bytes{model=~\"$model\",condition=~\"$condition\",key=\"anon\"}",
-          "legendFormat": "anon (KV·재배열 버퍼)"
+          "expr": "max(kvb_cg_stat_bytes{key=\"anon\"})",
+          "legendFormat": "anon (KV·재배열 버퍼, 못 버림)"
         },
         {
           "refId": "D",
@@ -209,123 +353,100 @@
             "type": "prometheus",
             "uid": "kvb-prom"
           },
-          "expr": "kvb_cg_stat_bytes{model=~\"$model\",condition=~\"$condition\",key=\"file\"}",
-          "legendFormat": "file (모델 파일)"
-        },
-        {
-          "refId": "E",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "kvb-prom"
-          },
-          "expr": "kvb_cg_swap_bytes{model=~\"$model\",condition=~\"$condition\"}",
-          "legendFormat": "swap으로 밀려남"
+          "expr": "max(kvb_cg_stat_bytes{key=\"file\"})",
+          "legendFormat": "file (모델 파일, 버리고 다시 읽음)"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "bytes",
           "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never"
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false
           }
         },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 4,
-      "type": "timeseries",
-      "title": "PSI: 메모리 부족으로 멈춘 시간 비율",
-      "description": "some = 일부 작업이 멈춤, full = 모든 작업이 멈춤(스래싱)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "kvb-prom"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 7,
-        "w": 12,
-        "h": 9
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "kvb-prom"
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "상한"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
           },
-          "expr": "rate(kvb_cg_psi_seconds_total{model=~\"$model\",condition=~\"$condition\"}[5s]) * 100",
-          "legendFormat": "{{kind}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 5,
-      "type": "timeseries",
-      "title": "swap 입출력",
-      "description": "시스템 전체 값 (디스크 swap·zram 공통). 실험 중에는 llama-server만 압박받음",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "kvb-prom"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 16,
-        "w": 12,
-        "h": 8
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "kvb-prom"
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "사용량"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#c0c0c0"
+                }
+              }
+            ]
           },
-          "expr": "rate(kvb_sys_swap_pages_total[5s]) * 4096",
-          "legendFormat": "swap {{dir}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never"
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "anon (KV·재배열 버퍼, 못 버림)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "file (모델 파일, 버리고 다시 읽음)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "상한"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    6
+                  ]
+                }
+              }
+            ]
           }
-        },
-        "overrides": []
+        ]
       },
       "options": {
         "legend": {
@@ -340,15 +461,15 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "페이지 다시 읽기 (major fault, swap 복귀)",
-      "description": "",
+      "title": "② 모델 파일 다시 읽기 (초당)",
+      "description": "버린 모델 파일을 계산 때 디스크에서 다시 읽은 횟수",
       "datasource": {
         "type": "prometheus",
         "uid": "kvb-prom"
       },
       "gridPos": {
-        "x": 12,
-        "y": 16,
+        "x": 0,
+        "y": 15,
         "w": 12,
         "h": 8
       },
@@ -359,38 +480,36 @@
             "type": "prometheus",
             "uid": "kvb-prom"
           },
-          "expr": "rate(kvb_cg_stat_total{model=~\"$model\",condition=~\"$condition\",key=\"pgmajfault\"}[5s])",
-          "legendFormat": "major fault/s"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "kvb-prom"
-          },
-          "expr": "rate(kvb_cg_stat_total{model=~\"$model\",condition=~\"$condition\",key=\"workingset_refault_anon\"}[5s])",
-          "legendFormat": "swap에서 복귀/s"
-        },
-        {
-          "refId": "C",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "kvb-prom"
-          },
-          "expr": "rate(kvb_cg_stat_total{model=~\"$model\",condition=~\"$condition\",key=\"workingset_refault_file\"}[5s])",
-          "legendFormat": "모델 파일 다시 읽기/s"
+          "expr": "sum(rate(kvb_cg_stat_total{key=\"workingset_refault_file\"}[5s]))",
+          "legendFormat": "다시 읽은 페이지/s"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "ops",
           "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 10,
+            "lineWidth": 2,
+            "fillOpacity": 20,
             "showPoints": "never"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "다시 읽은 페이지/s"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -404,51 +523,8 @@
     },
     {
       "id": 7,
-      "type": "stat",
-      "title": "상한 도달·OOM 이벤트 (구간 내 증가)",
-      "description": "oom_kill > 0 이면 강제 종료 발생",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "kvb-prom"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 24,
-        "w": 12,
-        "h": 6
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "kvb-prom"
-          },
-          "expr": "increase(kvb_cg_events_total{model=~\"$model\",condition=~\"$condition\",event=~\"max|high|oom|oom_kill\"}[$__range])",
-          "legendFormat": "{{event}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "options": {
-        "textMode": "value_and_name",
-        "colorMode": "background",
-        "graphMode": "none",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      }
-    },
-    {
-      "id": 8,
       "type": "timeseries",
-      "title": "관측 도구 부하 (보고서용)",
+      "title": "③ PSI: 메모리 때문에 멈춘 시간 비율",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -456,9 +532,9 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 24,
+        "y": 15,
         "w": 12,
-        "h": 6
+        "h": 8
       },
       "targets": [
         {
@@ -467,8 +543,8 @@
             "type": "prometheus",
             "uid": "kvb-prom"
           },
-          "expr": "kvb_exporter_maxrss_bytes",
-          "legendFormat": "exporter 메모리"
+          "expr": "max(rate(kvb_cg_psi_seconds_total{kind=\"some\"}[5s])) * 100",
+          "legendFormat": "some (일부 스레드 멈춤)"
         },
         {
           "refId": "B",
@@ -476,29 +552,51 @@
             "type": "prometheus",
             "uid": "kvb-prom"
           },
-          "expr": "rate(kvb_exporter_cpu_seconds_total[30s]) * 100",
-          "legendFormat": "exporter CPU %"
-        },
-        {
-          "refId": "C",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "kvb-prom"
-          },
-          "expr": "kvb_exporter_scrape_seconds",
-          "legendFormat": "수집 1회 시간"
+          "expr": "max(rate(kvb_cg_psi_seconds_total{kind=\"full\"}[5s])) * 100",
+          "legendFormat": "full (전부 멈춤 = 스래싱)"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "percent",
           "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 10,
+            "lineWidth": 2,
+            "fillOpacity": 15,
             "showPoints": "never"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "some (일부 스레드 멈춤)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "full (전부 멈춤 = 스래싱)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -508,6 +606,175 @@
         "tooltip": {
           "mode": "multi"
         }
+      }
+    },
+    {
+      "id": 20,
+      "type": "bargauge",
+      "title": "④ 상한 없을 때보다 몇 배 느려졌나 (같은 눈금)",
+      "description": "빨강 = 재계산, 초록 = 복원. 1.0배 = 상한 없을 때와 같음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kvb-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 14,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kvb-prom"
+          },
+          "expr": "max by (model, condition) (last_over_time(kvb_result_ms{kind=\"recompute\"}[$__range])) / on (model) group_left max by (model) (last_over_time(kvb_result_ms{kind=\"recompute\",condition=~\".*nolimit\"}[$__range]))",
+          "legendFormat": "{{condition}} · 재계산",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kvb-prom"
+          },
+          "expr": "max by (model, condition) (last_over_time(kvb_result_ms{kind=\"restore\"}[$__range])) / on (model) group_left max by (model) (last_over_time(kvb_result_ms{kind=\"restore\",condition=~\".*nolimit\"}[$__range]))",
+          "legendFormat": "{{condition}} · 복원",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "x",
+          "decimals": 2,
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*재계산"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*복원"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "table",
+      "title": "⑤ 조건별 평균 시간 (ms)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kvb-prom"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 23,
+        "w": 10,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kvb-prom"
+          },
+          "expr": "max by (condition) (last_over_time(kvb_result_ms{kind=\"recompute\"}[$__range]))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kvb-prom"
+          },
+          "expr": "max by (condition) (last_over_time(kvb_result_ms{kind=\"restore\"}[$__range]))",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "condition",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true
+            },
+            "renameByName": {
+              "condition": "조건",
+              "Value #A": "재계산 ms",
+              "Value #B": "복원 ms"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
       }
     }
   ]

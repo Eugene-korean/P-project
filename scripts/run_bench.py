@@ -72,7 +72,7 @@ CSV_FIELDS = [
 
 # ---------------------------------------------------------------- 현재 구간 기록 (kvb_exporter.py가 읽음)
 
-PHASE = {"path": None, "ctx": {}}
+PHASE = {"path": None, "ctx": {}, "res": {}}
 
 
 def set_phase(phase, **ctx):
@@ -567,6 +567,8 @@ def bench_model(args, key, writer, csv_f, out_dir, progress, meta=None):
 
     pid = find_server_pid(proc)
     cg = cgmem.pid_cgroup(pid) if pid else None      # systemd-run scope (상한 없으면 사용자 세션 cgroup)
+    for k in ("res_recompute_ms", "res_restore_ms", "res_n"):
+        PHASE["ctx"].pop(k, None)
     set_phase("warmup", model=key)
     if meta is not None:
         # 대화 없음(서버 시작 직후) RSS. 이후 증가량의 기준값
@@ -673,6 +675,14 @@ def bench_model(args, key, writer, csv_f, out_dir, progress, meta=None):
                                **{k: round(v, 3) if isinstance(v, float) else v
                                   for k, v in extra.items()})
                     writer.writerow(row)
+                    # 대시보드용: 이 조건의 재계산·복원 평균 (복원은 raw cold 기준)
+                    if storage == "raw" and cache == "cold":
+                        acc = PHASE["res"].setdefault(key, {"rec": [], "res": []})
+                        acc["rec"].append(base["recompute_ms"])
+                        acc["res"].append(total)
+                        set_phase("resume", res_recompute_ms=round(sum(acc["rec"]) / len(acc["rec"]), 1),
+                                  res_restore_ms=round(sum(acc["res"]) / len(acc["res"]), 1),
+                                  res_n=len(acc["rec"]))
                     csv_f.flush()
                     flag = "" if match else "  <-- 출력 불일치!"
                     log(f"    {storage:3s} {cache:4s}: 복원 {total:8.1f} ms vs 재계산 "
