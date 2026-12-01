@@ -40,7 +40,9 @@
             "uid": "kvb-prom"
           },
           "expr": "kvb_run_info",
-          "legendFormat": "{{condition}}"
+          "legendFormat": "{{condition}}",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -86,7 +88,9 @@
             "uid": "kvb-prom"
           },
           "expr": "max(kvb_cg_memory_max_bytes)",
-          "legendFormat": "상한"
+          "legendFormat": "상한",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -134,7 +138,9 @@
             "uid": "kvb-prom"
           },
           "expr": "kvb_phase_index",
-          "legendFormat": "구간"
+          "legendFormat": "구간",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
