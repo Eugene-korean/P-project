@@ -12,7 +12,7 @@
     "to": "now"
   },
   "schemaVersion": 39,
-  "version": 3,
+  "version": 4,
   "templating": {
     "list": []
   },
@@ -307,7 +307,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "① 메모리: 상한을 내리면 모델 파일(file)만 줄어든다",
+      "title": "① 메모리: 상한을 내리면 모델 파일이 먼저, swap이 있으면 anon도 밀려난다",
       "description": "상한(빨간 점선)이 계단처럼 내려간다. anon은 그대로, file만 줄어든다",
       "datasource": {
         "type": "prometheus",
@@ -345,7 +345,7 @@
             "uid": "kvb-prom"
           },
           "expr": "max(kvb_cg_stat_bytes{key=\"anon\"})",
-          "legendFormat": "anon (KV·재배열 버퍼, 못 버림)"
+          "legendFormat": "anon (KV·재배열 버퍼, swap 없으면 못 버림)"
         },
         {
           "refId": "D",
@@ -355,6 +355,15 @@
           },
           "expr": "max(kvb_cg_stat_bytes{key=\"file\"})",
           "legendFormat": "file (모델 파일, 버리고 다시 읽음)"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kvb-prom"
+          },
+          "expr": "max(kvb_cg_swap_bytes)",
+          "legendFormat": "swap (SSD로 밀려난 anon)"
         }
       ],
       "fieldConfig": {
@@ -401,7 +410,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "anon (KV·재배열 버퍼, 못 버림)"
+              "options": "anon (KV·재배열 버퍼, swap 없으면 못 버림)"
             },
             "properties": [
               {
@@ -445,6 +454,21 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "swap (SSD로 밀려난 anon)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
           }
         ]
       },
@@ -461,7 +485,7 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "② 모델 파일 다시 읽기 (초당)",
+      "title": "② 디스크에서 다시 읽기 (초당 페이지)",
       "description": "버린 모델 파일을 계산 때 디스크에서 다시 읽은 횟수",
       "datasource": {
         "type": "prometheus",
@@ -481,7 +505,25 @@
             "uid": "kvb-prom"
           },
           "expr": "sum(rate(kvb_cg_stat_total{key=\"workingset_refault_file\"}[5s]))",
-          "legendFormat": "다시 읽은 페이지/s"
+          "legendFormat": "모델 파일 다시 읽기"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kvb-prom"
+          },
+          "expr": "sum(rate(kvb_sys_swap_pages_total{dir=\"in\"}[5s]))",
+          "legendFormat": "swap에서 다시 읽기 (anon)"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kvb-prom"
+          },
+          "expr": "sum(rate(kvb_sys_swap_pages_total{dir=\"out\"}[5s]))",
+          "legendFormat": "swap으로 내보내기 (anon)"
         }
       ],
       "fieldConfig": {
@@ -497,7 +539,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "다시 읽은 페이지/s"
+              "options": "모델 파일 다시 읽기"
             },
             "properties": [
               {
@@ -505,6 +547,36 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "swap에서 다시 읽기 (anon)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "swap으로 내보내기 (anon)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
                 }
               }
             ]
