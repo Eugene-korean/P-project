@@ -12,7 +12,7 @@
     "to": "now"
   },
   "schemaVersion": 39,
-  "version": 4,
+  "version": 5,
   "templating": {
     "list": []
   },
@@ -491,7 +491,7 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "② 디스크에서 다시 읽기 (초당 페이지)",
+      "title": "② 모델 파일 다시 읽기 (초당 페이지)",
       "description": "버린 모델 파일을 계산 때 디스크에서 다시 읽은 횟수",
       "datasource": {
         "type": "prometheus",
@@ -500,7 +500,7 @@
       "gridPos": {
         "x": 0,
         "y": 15,
-        "w": 12,
+        "w": 8,
         "h": 8
       },
       "targets": [
@@ -512,24 +512,6 @@
           },
           "expr": "sum(rate(kvb_cg_stat_total{key=\"workingset_refault_file\"}[5s]))",
           "legendFormat": "모델 파일 다시 읽기"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "kvb-prom"
-          },
-          "expr": "sum(rate(kvb_sys_swap_pages_total{dir=\"in\"}[5s]))",
-          "legendFormat": "swap에서 다시 읽기 (anon)"
-        },
-        {
-          "refId": "C",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "kvb-prom"
-          },
-          "expr": "sum(rate(kvb_sys_swap_pages_total{dir=\"out\"}[5s]))",
-          "legendFormat": "swap으로 내보내기 (anon)"
         }
       ],
       "fieldConfig": {
@@ -556,36 +538,6 @@
                 }
               }
             ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "swap에서 다시 읽기 (anon)"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "purple"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "swap으로 내보내기 (anon)"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#FF9830"
-                }
-              }
-            ]
           }
         ]
       },
@@ -609,9 +561,9 @@
         "uid": "kvb-prom"
       },
       "gridPos": {
-        "x": 12,
+        "x": 8,
         "y": 15,
-        "w": 12,
+        "w": 8,
         "h": 8
       },
       "targets": [
@@ -689,7 +641,7 @@
     {
       "id": 20,
       "type": "bargauge",
-      "title": "④ 상한 없을 때보다 몇 배 느려졌나 (같은 눈금)",
+      "title": "④ 상한 없을 때(D1 기준)보다 몇 배 느려졌나 (같은 눈금)",
       "description": "빨강 = 재계산, 초록 = 복원. 1.0배 = 상한 없을 때와 같음",
       "datasource": {
         "type": "prometheus",
@@ -708,7 +660,7 @@
             "type": "prometheus",
             "uid": "kvb-prom"
           },
-          "expr": "max by (model, condition) (last_over_time(kvb_result_ms{kind=\"recompute\"}[$__range])) / on (model) group_left max by (model) (last_over_time(kvb_result_ms{kind=\"recompute\",condition=~\".*nolimit\"}[$__range]))",
+          "expr": "max by (model, condition) (last_over_time(kvb_result_ms{kind=\"recompute\"}[$__range])) / on (model) group_left max by (model) (last_over_time(kvb_result_ms{kind=\"recompute\",condition=~\"(llama|qwen)_nolimit\"}[6h]))",
           "legendFormat": "{{condition}} · 재계산",
           "instant": true,
           "range": false
@@ -719,7 +671,7 @@
             "type": "prometheus",
             "uid": "kvb-prom"
           },
-          "expr": "max by (model, condition) (last_over_time(kvb_result_ms{kind=\"restore\"}[$__range])) / on (model) group_left max by (model) (last_over_time(kvb_result_ms{kind=\"restore\",condition=~\".*nolimit\"}[$__range]))",
+          "expr": "max by (model, condition) (last_over_time(kvb_result_ms{kind=\"restore\"}[$__range])) / on (model) group_left max by (model) (last_over_time(kvb_result_ms{kind=\"restore\",condition=~\"(llama|qwen)_nolimit\"}[6h]))",
           "legendFormat": "{{condition}} · 복원",
           "instant": true,
           "range": false
@@ -853,6 +805,93 @@
       },
       "options": {
         "showHeader": true
+      }
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "③-2 swap 입출력 (SSD ↔ 메모리, 초당 MB)",
+      "description": "anon(KV·재배열 버퍼)이 SSD swap으로 나가고(out) 다시 들어오는(in) 속도. 시스템 전체 값",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kvb-prom"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kvb-prom"
+          },
+          "expr": "sum(rate(kvb_sys_swap_pages_total{dir=\"out\"}[5s])) * 4096",
+          "legendFormat": "swap으로 내보내기"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kvb-prom"
+          },
+          "expr": "sum(rate(kvb_sys_swap_pages_total{dir=\"in\"}[5s])) * 4096",
+          "legendFormat": "swap에서 다시 읽기"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "swap으로 내보내기"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "swap에서 다시 읽기"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
       }
     }
   ]
