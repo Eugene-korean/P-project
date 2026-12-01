@@ -1,0 +1,19 @@
+{
+  "stage": "D2",
+  "title": "M1 메모리 상한 × 디스크 swap (빠른 버전)",
+  "purpose": "D1에서 압박이 생긴 70/55/40% 조건만 디스크 swap 2G로 재측정. 넉넉한 조건(nolimit/100/85%)은 swap을 쓰지 않아 D1 값을 기준으로 사용. n_predict 8(출력 일치 확인용), 반복 3회. 재계산·복원 측정값은 생성 길이와 무관.",
+  "common": {
+    "model": "llama", "lengths": "4096", "repeats": 3, "threads": 8, "cores": 8,
+    "storage": "raw", "cache": "cold", "evict": "drop", "n_predict": 8, "warmup": 1,
+    "measure_disk": false, "ctx": 4192, "server_verbosity": 4, "swap_max": "2G",
+    "drop_caches_before_server": true
+  },
+  "conditions": [
+    {"name": "llama_p70", "args": {"model": "llama", "mem_limit": "997M"}},
+    {"name": "llama_p55", "args": {"model": "llama", "mem_limit": "783M"}},
+    {"name": "llama_p40", "args": {"model": "llama", "mem_limit": "570M"}},
+    {"name": "qwen_p70",  "args": {"model": "qwen",  "mem_limit": "428M"}},
+    {"name": "qwen_p55",  "args": {"model": "qwen",  "mem_limit": "337M"}},
+    {"name": "qwen_p40",  "args": {"model": "qwen",  "mem_limit": "256M"}}
+  ]
+}
