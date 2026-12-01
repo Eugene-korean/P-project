@@ -42,6 +42,8 @@ from pathlib import Path
 
 HOME = Path.home()
 REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cgmem  # noqa: E402  (cgroup 메모리·PSI·OOM 읽기, kvb_exporter.py와 공유)
 
 MODELS = {
     "qwen": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
@@ -60,7 +62,40 @@ CSV_FIELDS = [
     # 메모리 (llama-server의 /proc/<pid>/status, MiB). 기존 열 뒤에 붙여 하위 호환 유지
     "rss_after_prefill_mb", "rss_after_restore_mb",
     "swap_after_prefill_mb", "swap_after_restore_mb",
+    # 3차(M1): 구간별 메모리 압박 (cgmem.delta). prefill_* = 재계산 구간, restore_* = 복원+이어서 처리 구간
+    "prefill_psi_some_pct", "prefill_psi_full_pct", "prefill_swapin_mb", "prefill_swapout_mb",
+    "prefill_majfault", "prefill_refault_anon",
+    "restore_psi_some_pct", "restore_psi_full_pct", "restore_swapin_mb", "restore_swapout_mb",
+    "restore_majfault", "restore_refault_anon",
+    "mem_peak_mb", "mem_swap_mb", "high_events", "oom_kill",
 ]
+
+# ---------------------------------------------------------------- 현재 구간 기록 (kvb_exporter.py가 읽음)
+
+PHASE = {"path": None, "ctx": {}}
+
+
+def set_phase(phase, **ctx):
+    """지금 무슨 구간인지 상태 파일에 쓴다. Grafana에서 구간 표시에 쓰임. 실패해도 실험은 계속."""
+    if not PHASE["path"]:
+        return
+    PHASE["ctx"].update(ctx)
+    st = dict(PHASE["ctx"], phase=phase, ts=round(time.time(), 3))
+    try:
+        tmp = PHASE["path"].with_suffix(".tmp")
+        tmp.write_text(json.dumps(st, ensure_ascii=False))
+        os.replace(tmp, PHASE["path"])          # 원자적 교체: 수집기가 반쯤 쓴 파일을 읽지 않음
+    except OSError:
+        pass
+
+
+def prefixed(prefix, d):
+    keys = ("psi_some_pct", "psi_full_pct", "swapin_mb", "swapout_mb", "majfault", "refault_anon")
+    return {f"{prefix}_{k}": d[k] for k in keys if k in d}
+
+
+def tail_mem(d):
+    return {k: d[k] for k in ("mem_peak_mb", "mem_swap_mb", "high_events", "oom_kill") if k in d}
 
 
 def log(msg):
@@ -236,6 +271,8 @@ def start_server(args, model_path, raw_dir, out_dir, tag):
         if proc.poll() is not None:
             hint = (" 메모리 제한이 너무 작으면 모델을 올리다 종료됩니다."
                     if (args.mem_limit or args.mem_high) else "")
+            if args.mem_limit and proc.returncode in (-9, 137):
+                hint += " [OOM_KILLED]"
             raise RuntimeError(f"서버가 바로 종료됨 (exit {proc.returncode}). {log_f.name} 확인.{hint}")
         if srv.healthy():
             log(f"서버 준비 완료 ({time.time() - t0:.1f}s)")
@@ -529,6 +566,8 @@ def bench_model(args, key, writer, csv_f, out_dir, progress, meta=None):
             raise RuntimeError(f"--no-server인데 {args.port} 포트에 서버가 없음")
 
     pid = find_server_pid(proc)
+    cg = cgmem.pid_cgroup(pid) if pid else None      # systemd-run scope (상한 없으면 사용자 세션 cgroup)
+    set_phase("warmup", model=key)
     if meta is not None:
         # 대화 없음(서버 시작 직후) RSS. 이후 증가량의 기준값
         meta.setdefault("server_pid", {})[key] = pid
@@ -585,7 +624,10 @@ def bench_model(args, key, writer, csv_f, out_dir, progress, meta=None):
 
                 # 1. 재계산: 프롬프트 처리 시간 (생성은 1토큰만)
                 srv.slot("erase")
+                set_phase("prefill", n_tokens=n, rep=rep)
+                m0, w0 = cgmem.snapshot(cg), time.perf_counter()
                 a = srv.completion(tokens, 1)
+                d_pre = cgmem.delta(m0, cgmem.snapshot(cg), time.perf_counter() - w0)
                 ta = a.get("timings", {})
                 base = {
                     "model": key, "n_tokens": n, "rep": rep,
@@ -593,9 +635,11 @@ def bench_model(args, key, writer, csv_f, out_dir, progress, meta=None):
                     "recompute_ms": round(ta.get("prompt_ms", 0), 3),
                     "rss_after_prefill_mb": proc_status_mb(pid, "VmRSS"),
                     "swap_after_prefill_mb": proc_status_mb(pid, "VmSwap"),
+                    **prefixed("prefill", d_pre),
                 }
 
                 # 2. RAW 저장 (+ fsync로 실제 디스크 쓰기까지)
+                set_phase("save")
                 s = srv.slot("save", fname)
                 t0 = time.perf_counter()
                 fsync_file(raw_path)
@@ -604,13 +648,17 @@ def bench_model(args, key, writer, csv_f, out_dir, progress, meta=None):
                 base["raw_bytes"] = raw_path.stat().st_size
 
                 # 3. 기준 출력 A: 저장한 것과 같은 KV 상태에서 생성
+                set_phase("reference")
                 ref = srv.completion(tokens, args.n_predict).get("content")
 
-                def record(storage, cache, extra, restore_res, t_start):
+                def record(storage, cache, extra, restore_res, t_start, r0):
                     # 복원 직후 (이어서 생성하기 전) 메모리
                     mem = {"rss_after_restore_mb": proc_status_mb(pid, "VmRSS"),
                            "swap_after_restore_mb": proc_status_mb(pid, "VmSwap")}
+                    set_phase("resume")
                     pn, pms, match = resume(srv, tokens, args, ref)
+                    d_res = cgmem.delta(r0[0], cgmem.snapshot(cg), time.perf_counter() - r0[1])
+                    mem.update(prefixed("restore", d_res), **tail_mem(d_res))
                     restore_ms = restore_res.get("timings", {}).get("restore_ms", 0)
                     total = restore_ms + (pms or 0) + extra.get("decompress_ms", 0)
                     row = dict(base, storage=storage, cache=cache,
@@ -636,9 +684,12 @@ def bench_model(args, key, writer, csv_f, out_dir, progress, meta=None):
                         t_start = time.time()
                         srv.slot("erase")
                         if cache == "cold":
+                            set_phase("evict", cache=cache)
                             evict(raw_path, args.evict)
+                        set_phase("restore", cache=cache)
+                        r0 = (cgmem.snapshot(cg), time.perf_counter())
                         r = srv.slot("restore", fname)
-                        record("raw", cache, {}, r, t_start)
+                        record("raw", cache, {}, r, t_start, r0)
 
                 # 4~5. LZ4
                 if "lz4" in args.storage:
@@ -649,10 +700,13 @@ def bench_model(args, key, writer, csv_f, out_dir, progress, meta=None):
                         t_start = time.time()
                         srv.slot("erase")
                         if cache == "cold":
+                            set_phase("evict", cache=cache)
                             evict(lz4_path, args.evict)
+                        set_phase("restore", cache=cache)
+                        r0 = (cgmem.snapshot(cg), time.perf_counter())
                         dec_ms = lz4_decompress(lz4_path, raw_path)
                         r = srv.slot("restore", fname)
-                        record("lz4", cache, dict(lz4_extra, decompress_ms=dec_ms), r, t_start)
+                        record("lz4", cache, dict(lz4_extra, decompress_ms=dec_ms), r, t_start, r0)
                         raw_path.unlink()
 
                 for p in (raw_path, lz4_path):
@@ -667,6 +721,7 @@ def bench_model(args, key, writer, csv_f, out_dir, progress, meta=None):
             raise ServerDied(server_died_msg(args, proc)) from e
         raise
     finally:
+        set_phase("idle")
         stop_server(proc, log_f)
         for d in (raw_dir, lz4_dir):          # 중간에 멈춰도 실험 SSD에 파일을 남기지 않음
             for f in d.glob(f"kv_{key}_*"):
@@ -678,6 +733,8 @@ def server_died_msg(args, proc):
     why = ""
     if code in (-9, 137):
         why = " 강제 종료(SIGKILL)라 메모리 부족 가능성이 큽니다."
+        if args.mem_limit:
+            why += " [OOM_KILLED]"           # run_sweep.py가 이 표시로 상태를 oom으로 기록
     if args.mem_limit or args.mem_high:
         why += f" 메모리 상한={args.mem_limit or '-'}, 완만한 상한={args.mem_high or '-'} 을 늘려 보세요."
     return f"실험 도중 서버가 종료됨 (exit {code}).{why} 그때까지의 결과는 저장되어 있습니다."
@@ -821,6 +878,8 @@ def parse_args():
     p.add_argument("--drop-caches-before-server", action="store_true",
                    help="서버 시작 직전 페이지 캐시를 비움 (모델 파일 메모리를 서버의 메모리 상한 안에서 계산하려고)")
     p.add_argument("--idle-wait", type=int, default=5, help="--idle-only에서 두 번째 메모리 기록까지 기다릴 초")
+    p.add_argument("--state-file", default=str(HOME / "aiwork/results/.kvb_state.json"),
+                   help="현재 구간(prefill/restore 등)을 쓰는 파일. kvb_exporter.py가 읽어 Grafana에 표시 ('' 이면 끔)")
     a = p.parse_args()
     errors = []
 
@@ -1019,6 +1078,15 @@ def main():
 
     # Actions에서 취소(SIGTERM)해도 finally가 돌아 제한이 풀리도록
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+
+    if args.state_file:
+        PHASE["path"] = Path(args.state_file).expanduser()
+        PHASE["path"].parent.mkdir(parents=True, exist_ok=True)
+        # 결과 폴더가 <out-root>/<단계>/<조건> 형식이면 그대로 단계·조건 이름으로 씀 (run_sweep.py)
+        PHASE["ctx"] = {"run_id": dt.datetime.now().strftime("%Y%m%d_%H%M%S"),
+                        "stage": out_dir.parent.name, "condition": out_dir.name,
+                        "mem_limit": args.mem_limit or "none", "swap_max": args.swap_max}
+        set_phase("idle")
 
     csv_path = out_dir / "results.csv"
     monitors = []

@@ -175,6 +175,8 @@ def run_condition(cfg, cond, ov, status_rows):
         status = "ok"
     elif rc == 2 and "출력 불일치" in text:
         status = "output_mismatch"
+    elif "[OOM_KILLED]" in text:
+        status = "oom"                  # M1: 메모리 상한 초과로 강제 종료 = 결과로 기록 (멈추지 않음)
     elif "서버가 종료" in text or "서버가 바로 종료" in text:
         status = "server_died"          # D4: 메모리 부족 종료도 결과로 기록
     else:
