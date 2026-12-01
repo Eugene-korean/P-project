@@ -1,0 +1,40 @@
+{
+  "stage": "D3",
+  "title": "CPU 코어 수와 클럭에 따른 KV Cache 복원 및 재계산 성능 비교",
+  "purpose": "모델과 Prompt Length를 고정하고 코어 수(8/6/4/2/1)와 CPU 최대 클럭(3600/2400/1600/800MHz)을 조합해, CPU가 약해질 때 재계산은 느려지고 복원은 유지되는지 분석한다.",
+  "common": {
+    "model": "qwen",
+    "lengths": "2048,4096",
+    "repeats": 5,
+    "storage": "raw,lz4",
+    "cache": "cold",
+    "evict": "drop",
+    "n_predict": 32,
+    "warmup": 2,
+    "measure_disk": true,
+    "ctx": 4192,
+    "server_verbosity": 4
+  },
+  "conditions": [
+    {"name": "c8_f3600", "args": {"threads": 8, "cores": 8, "max_freq": "3600"}},
+    {"name": "c6_f3600", "args": {"threads": 6, "cores": 6, "max_freq": "3600"}},
+    {"name": "c8_f2400", "args": {"threads": 8, "cores": 8, "max_freq": "2400"}},
+    {"name": "c6_f2400", "args": {"threads": 6, "cores": 6, "max_freq": "2400"}},
+    {"name": "c4_f3600", "args": {"threads": 4, "cores": 4, "max_freq": "3600"}},
+    {"name": "c8_f1600", "args": {"threads": 8, "cores": 8, "max_freq": "1600"}},
+    {"name": "c6_f1600", "args": {"threads": 6, "cores": 6, "max_freq": "1600"}},
+    {"name": "c4_f2400", "args": {"threads": 4, "cores": 4, "max_freq": "2400"}},
+    {"name": "c2_f3600", "args": {"threads": 2, "cores": 2, "max_freq": "3600"}},
+    {"name": "c8_f800", "args": {"threads": 8, "cores": 8, "max_freq": "800"}},
+    {"name": "c4_f1600", "args": {"threads": 4, "cores": 4, "max_freq": "1600"}},
+    {"name": "c6_f800", "args": {"threads": 6, "cores": 6, "max_freq": "800"}},
+    {"name": "c2_f2400", "args": {"threads": 2, "cores": 2, "max_freq": "2400"}},
+    {"name": "c1_f3600", "args": {"threads": 1, "cores": 1, "max_freq": "3600"}},
+    {"name": "c4_f800", "args": {"threads": 4, "cores": 4, "max_freq": "800"}},
+    {"name": "c2_f1600", "args": {"threads": 2, "cores": 2, "max_freq": "1600"}},
+    {"name": "c1_f2400", "args": {"threads": 1, "cores": 1, "max_freq": "2400"}},
+    {"name": "c2_f800", "args": {"threads": 2, "cores": 2, "max_freq": "800"}},
+    {"name": "c1_f1600", "args": {"threads": 1, "cores": 1, "max_freq": "1600"}},
+    {"name": "c1_f800", "args": {"threads": 1, "cores": 1, "max_freq": "800"}}
+  ]
+}
