@@ -1,0 +1,81 @@
+{
+  "stage": "D1",
+  "title": "디스크 읽기 속도 제한에 따른 KV Cache 복원 성능 비교",
+  "purpose": "모델·프롬프트 길이·CPU·메모리·쓰기 속도를 고정하고 실험 SSD의 읽기 속도(io_read)만 2배수 등비 간격(160M→5M)으로 낮춰 복원 시간, 배율(speedup), 손익분기 임계 구간의 변화량을 분석한다.",
+  "common": {
+    "model": "qwen",
+    "lengths": "4096",
+    "repeats": 5,
+    "threads": 8,
+    "cores": 8,
+    "storage": "raw,lz4",
+    "cache": "cold",
+    "evict": "drop",
+    "n_predict": 32,
+    "warmup": 2,
+    "measure_disk": true,
+    "ctx": 4192,
+    "server_verbosity": 4
+  },
+  "conditions": [
+    {
+      "name": "nolimit",
+      "group": "base",
+      "note": "기준선 (실험 SSD 제한 없음: 읽기 ~540MB/s, 쓰기 ~340MB/s)",
+      "args": {}
+    },
+    {
+      "name": "read160M",
+      "group": "read_only",
+      "note": "읽기만 160MB/s (eMMC 5.1 / 저가형 SATA 수준)",
+      "args": {
+        "io_read": "160M"
+      }
+    },
+    {
+      "name": "read80M",
+      "group": "read_only",
+      "note": "읽기만 80MB/s (고성능 microSD U3/A2 수준)",
+      "args": {
+        "io_read": "80M"
+      }
+    },
+    {
+      "name": "read40M",
+      "group": "read_only",
+      "note": "읽기만 40MB/s (Raspberry Pi microSD 실측 수준)",
+      "args": {
+        "io_read": "40M",
+        "measure_disk_mb": 128
+      }
+    },
+    {
+      "name": "read20M",
+      "group": "read_only",
+      "note": "읽기만 20MB/s (보급형 SD카드 수준)",
+      "args": {
+        "io_read": "20M",
+        "measure_disk_mb": 128
+      }
+    },
+    {
+      "name": "read10M",
+      "group": "read_only",
+      "note": "읽기만 10MB/s (저가형 microSD / USB 2.0 수준)",
+      "args": {
+        "io_read": "10M",
+        "measure_disk_mb": 64
+      }
+    },
+    {
+      "name": "read5M",
+      "group": "read_only",
+      "note": "읽기만 5MB/s (Qwen 4096 손익분기 B*≈4.7~5.8MB/s 직전)",
+      "args": {
+        "io_read": "5M",
+        "measure_disk_mb": 32
+      }
+    }
+  ],
+  "note": "2배수 등비 간격(160M→80M→40M→20M→10M→5M)으로 읽기 속도 절반 감소 시 복원 시간 2배 증가(반비례) 여부를 검증한다. 저속 구간(40M 이하)은 measure_disk_mb를 축소했다."
+}

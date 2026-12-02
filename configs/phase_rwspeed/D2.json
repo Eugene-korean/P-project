@@ -1,0 +1,81 @@
+{
+  "stage": "D2",
+  "title": "디스크 쓰기 속도 제한에 따른 KV Cache 저장 비용 비교",
+  "purpose": "모델·프롬프트 길이·CPU·메모리·읽기 속도를 고정하고 실험 SSD의 쓰기 속도(io_write)만 2배수 등비 간격(160M→5M)으로 낮춰 저장 시간(save+fsync), LZ4 압축·복원 영향, 본전 재사용 횟수의 변화량을 분석한다.",
+  "common": {
+    "model": "qwen",
+    "lengths": "4096",
+    "repeats": 5,
+    "threads": 8,
+    "cores": 8,
+    "storage": "raw,lz4",
+    "cache": "cold",
+    "evict": "drop",
+    "n_predict": 32,
+    "warmup": 2,
+    "measure_disk": true,
+    "ctx": 4192,
+    "server_verbosity": 4
+  },
+  "conditions": [
+    {
+      "name": "nolimit",
+      "group": "base",
+      "note": "기준선 (실험 SSD 제한 없음: 읽기 ~540MB/s, 쓰기 ~340MB/s, 단계 간 SSD 상태 변동 점검 포함)",
+      "args": {}
+    },
+    {
+      "name": "write160M",
+      "group": "write_only",
+      "note": "쓰기만 160MB/s (실측 SSD 쓰기 ~340MB/s의 절반 이하)",
+      "args": {
+        "io_write": "160M"
+      }
+    },
+    {
+      "name": "write80M",
+      "group": "write_only",
+      "note": "쓰기만 80MB/s (eMMC / 중급 저장장치 쓰기 수준)",
+      "args": {
+        "io_write": "80M"
+      }
+    },
+    {
+      "name": "write40M",
+      "group": "write_only",
+      "note": "쓰기만 40MB/s (고성능 SD카드 U3/V30 쓰기 수준)",
+      "args": {
+        "io_write": "40M",
+        "measure_disk_mb": 128
+      }
+    },
+    {
+      "name": "write20M",
+      "group": "write_only",
+      "note": "쓰기만 20MB/s (Raspberry Pi microSD 쓰기 수준)",
+      "args": {
+        "io_write": "20M",
+        "measure_disk_mb": 128
+      }
+    },
+    {
+      "name": "write10M",
+      "group": "write_only",
+      "note": "쓰기만 10MB/s (보급형 SD카드 Class 10 쓰기 수준)",
+      "args": {
+        "io_write": "10M",
+        "measure_disk_mb": 64
+      }
+    },
+    {
+      "name": "write5M",
+      "group": "write_only",
+      "note": "쓰기만 5MB/s (저장 시간 ≈ 재계산 시간 임계 구간)",
+      "args": {
+        "io_write": "5M",
+        "measure_disk_mb": 32
+      }
+    }
+  ],
+  "note": "D1과 동일한 2배수 등비 간격(160M→80M→40M→20M→10M→5M)으로 쓰기 속도 단독 변화량을 측정하고, RAW 복원의 쓰기 독립성 및 LZ4 경로의 쓰기 민감도를 비교한다."
+}
