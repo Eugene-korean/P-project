@@ -14,3 +14,6 @@ phase 이름을 누르면 조건별 상세가 나온다. 측정 횟수 = 모델 
 | [check](check.md) | `configs/check/D5.json` | D5 | 모델·길이 변경 (테스트) | 1 | 1 |
 | [phase3](phase3.md) | `configs/phase3/D1.json` | D1 | Context Size에 따른 LLM 메모리 사용량 비교 | 4 | 20 |
 | [phase3](phase3.md) | `configs/phase3/D2.json` | D2 | 메모리 용량 제한에 따른 KV Cache 복원 및 재계산 성능 비교 | 6 | 30 |
+| [phase_rwspeed](phase_rwspeed.md) | `configs/phase_rwspeed/D1.json` | D1 | 디스크 읽기 속도 제한에 따른 KV Cache 복원 성능 비교 | 7 | 35 |
+| [phase_rwspeed](phase_rwspeed.md) | `configs/phase_rwspeed/D2.json` | D2 | 디스크 쓰기 속도 제한에 따른 KV Cache 저장 비용 비교 | 7 | 35 |
+| [phase_rwspeed](phase_rwspeed.md) | `configs/phase_rwspeed/D3.json` | D3 | 디스크 읽기·쓰기 속도 동시 제한에 따른 KV Cache 저장·복원 결합 효과 비교 | 7 | 35 |

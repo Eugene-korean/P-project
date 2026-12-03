@@ -1,0 +1,87 @@
+{
+  "stage": "D3",
+  "title": "디스크 읽기·쓰기 속도 동시 제한에 따른 KV Cache 저장·복원 결합 효과 비교",
+  "purpose": "실험 SSD의 읽기·쓰기 속도(io_read, io_write)를 동일한 2배수 등비 간격(160M→5M)으로 동시에 낮춰 D1(읽기 단독)·D2(쓰기 단독) 대비 가법성 및 본전 재사용 횟수(breakeven_reuse)의 복합·비선형 변화량을 비교 분석한다.",
+  "common": {
+    "model": "qwen",
+    "lengths": "4096",
+    "repeats": 5,
+    "threads": 8,
+    "cores": 8,
+    "storage": "raw,lz4",
+    "cache": "cold",
+    "evict": "drop",
+    "n_predict": 32,
+    "warmup": 2,
+    "measure_disk": true,
+    "ctx": 4192,
+    "server_verbosity": 4
+  },
+  "conditions": [
+    {
+      "name": "nolimit",
+      "group": "base",
+      "note": "기준선 (실험 SSD 제한 없음: 읽기 ~540MB/s, 쓰기 ~340MB/s, 단계 간 SSD 상태 변동 점검 포함)",
+      "args": {}
+    },
+    {
+      "name": "rw160M",
+      "group": "read_write",
+      "note": "읽기·쓰기 동시 160MB/s (D1·D2 단독 제한과 동일 축 비교)",
+      "args": {
+        "io_read": "160M",
+        "io_write": "160M"
+      }
+    },
+    {
+      "name": "rw80M",
+      "group": "read_write",
+      "note": "읽기·쓰기 동시 80MB/s",
+      "args": {
+        "io_read": "80M",
+        "io_write": "80M"
+      }
+    },
+    {
+      "name": "rw40M",
+      "group": "read_write",
+      "note": "읽기·쓰기 동시 40MB/s",
+      "args": {
+        "io_read": "40M",
+        "io_write": "40M",
+        "measure_disk_mb": 128
+      }
+    },
+    {
+      "name": "rw20M",
+      "group": "read_write",
+      "note": "읽기·쓰기 동시 20MB/s",
+      "args": {
+        "io_read": "20M",
+        "io_write": "20M",
+        "measure_disk_mb": 128
+      }
+    },
+    {
+      "name": "rw10M",
+      "group": "read_write",
+      "note": "읽기·쓰기 동시 10MB/s (본전 재사용 횟수 > 1 돌파 구간)",
+      "args": {
+        "io_read": "10M",
+        "io_write": "10M",
+        "measure_disk_mb": 64
+      }
+    },
+    {
+      "name": "rw5M",
+      "group": "read_write",
+      "note": "읽기·쓰기 동시 5MB/s (읽기+쓰기 복합 병목 극한 구간)",
+      "args": {
+        "io_read": "5M",
+        "io_write": "5M",
+        "measure_disk_mb": 32
+      }
+    }
+  ],
+  "note": "D1(read_only)·D2(write_only)와 동일한 속도 축(160M→5M)으로 동시 제한하여 단독 제한 대비 결합 효과를 직접 비교한다."
+}
