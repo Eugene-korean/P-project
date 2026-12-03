@@ -5,7 +5,7 @@
   "common": {
     "model": "qwen",
     "lengths": "4096",
-    "repeats": 1,
+    "repeats": 5,
     "threads": 8,
     "cores": 8,
     "storage": "raw,lz4",
