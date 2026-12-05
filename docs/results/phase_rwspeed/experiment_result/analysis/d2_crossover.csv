@@ -1,0 +1,2 @@
+model,n_tokens,B_cross_MB_s(실측 보간),Bstar_MB_s(계산값),Bstar_T0_MB_s(계산값),err_Bstar_%,err_Bstar_T0_%,speedup_by_B
+qwen,4096,<481.09 (최저 B에서도 배율 67.75),4.64,,,,481.1MB/s→x67.75; 498.0MB/s→x74.18; 518.6MB/s→x87.12; 522.2MB/s→x75.54; 532.0MB/s→x92.64; 545.8MB/s→x87.25; 546.4MB/s→x84.94

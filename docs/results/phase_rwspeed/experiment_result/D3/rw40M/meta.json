@@ -1,0 +1,134 @@
+{
+  "started_at": "2026-12-02T17:05:04",
+  "hostname": "ondevice-ai",
+  "kernel": "7.0.0-38-generic",
+  "os": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"",
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "cpu_governor": "performance",
+  "intel_no_turbo": "1",
+  "mem_total": "MemTotal:       31930876 kB",
+  "swap": "NAME              TYPE SIZE USED PRIO\n/mnt/ssd/swapfile file   8G  16K   -1",
+  "disks": "NAME     SIZE MODEL           MOUNTPOINTS\nloop0   66.8M                 /snap/core24/1643\nloop1    1.5M                 /snap/hwctl/123\nloop2   50.1M                 /snap/snapd/27710\nloop3    1.5M                 /snap/hwctl/131\nsda    232.9G WDC WDS250G2B0A \n├─sda1     1G                 /boot/efi\n└─sda2 231.8G                 /\nsdb    119.2G Samsung SSD 840 \n└─sdb1 119.2G                 /mnt/ssd",
+  "llama_cpp_commit": "85cc432e2c8b92925f17dfb8937742541312f1d4",
+  "bench_repo_commit": "d9af89e3f3b66d6ff24eb21544ebb4f0871f7057",
+  "model_sha256": "6f85a640a97cf2bf5b8e764087b1e83da0fdb51d7c9fab7d0fece9385611df83  Llama-3.2-1B-Instruct-Q4_K_M.gguf\n74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  qwen2.5-0.5b-instruct-q4_k_m.gguf",
+  "python": "3.14.4",
+  "cpu_count": 8,
+  "args": {
+    "model": "qwen",
+    "lengths": [
+      4096
+    ],
+    "repeats": 5,
+    "threads": 8,
+    "cores": 8,
+    "cpus": "",
+    "max_freq": "",
+    "cpu_quota": "",
+    "mem_limit": "",
+    "mem_high": "",
+    "swap_max": "0",
+    "io_read": "40M",
+    "io_write": "40M",
+    "storage": [
+      "raw",
+      "lz4"
+    ],
+    "cache": [
+      "cold"
+    ],
+    "evict": "drop",
+    "n_predict": 32,
+    "warmup": 2,
+    "advanced": "",
+    "ctx": 4192,
+    "port": 8080,
+    "out": "/home/ondevice-ai/aiwork/results/main/phase_rwspeed/20261202_1636/D3/rw40M",
+    "llama_dir": "/home/ondevice-ai/aiwork/llama.cpp",
+    "models_dir": "/home/ondevice-ai/aiwork/models",
+    "kv_dir": "/mnt/ssd/kvcache",
+    "corpus": "/home/ondevice-ai/actions-runner/_work/P-project/P-project/prompts/corpus.txt",
+    "server_timeout": 300,
+    "no_server": false,
+    "no_monitor": false,
+    "measure_disk": true,
+    "measure_disk_mb": 128,
+    "server_verbosity": 4,
+    "idle_only": false,
+    "drop_caches_before_server": false,
+    "idle_wait": 5,
+    "kv_fs": "ext4",
+    "ctx_auto": false
+  },
+  "applied_max_freq_khz": "3600000",
+  "kv_fs_type": "ext4",
+  "ctx": 4192,
+  "ctx_auto": false,
+  "disk_measure": {
+    "path": "/mnt/ssd/kvcache/_measure_disk.bin",
+    "size_bytes": 134217728,
+    "block_bytes": 1048576,
+    "write_mb_per_s": 40.04,
+    "read_mb_per_s": 40.55,
+    "read_cache": "cold",
+    "read_limit_mb_per_s": 41.94,
+    "read_limit_ok": true,
+    "write_limit_mb_per_s": 41.94,
+    "write_limit_ok": true
+  },
+  "server_pid": {
+    "qwen": 304776
+  },
+  "idle_rss_mb": {
+    "qwen": 615.1
+  },
+  "idle_mem": {
+    "qwen": {
+      "VmRSS": 615.1,
+      "RssAnon": 134.4,
+      "RssFile": 480.7,
+      "VmSwap": 0.0,
+      "cgroup": "/sys/fs/cgroup/system.slice/actions.runner.Eugene-korean-P-project.ondevice-ai.service",
+      "memory.current": 813.2,
+      "memory.swap.current": 0.0,
+      "memory.max": "max",
+      "memory.high": "max",
+      "memory.stat.anon": 262.8,
+      "memory.stat.file": 541.2,
+      "memory.stat.file_mapped": 527.9
+    }
+  },
+  "server_mem": {
+    "qwen": {
+      "n_ctx": 4352,
+      "n_ctx_slot": 4352,
+      "kv_buffer_mib": 51.0,
+      "kv_cells": 4352,
+      "kv_type_k": "f16",
+      "kv_type_v": "f16",
+      "compute_buffer_mib": 41.52,
+      "repack_buffer_mib": 28.05,
+      "load_mode": "mmap",
+      "mapped_model_mib": 434.92
+    }
+  },
+  "warm_idle_rss_mb": {
+    "qwen": 663.3
+  },
+  "warm_idle_mem": {
+    "qwen": {
+      "VmRSS": 663.3,
+      "RssAnon": 182.3,
+      "RssFile": 481.0,
+      "VmSwap": 0.0,
+      "cgroup": "/sys/fs/cgroup/system.slice/actions.runner.Eugene-korean-P-project.ondevice-ai.service",
+      "memory.current": 864.6,
+      "memory.swap.current": 0.0,
+      "memory.max": "max",
+      "memory.high": "max",
+      "memory.stat.anon": 314.2,
+      "memory.stat.file": 541.5,
+      "memory.stat.file_mapped": 528.1
+    }
+  }
+}
