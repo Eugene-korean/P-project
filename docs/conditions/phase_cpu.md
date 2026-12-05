@@ -35,3 +35,17 @@
 | c2_f800 |  | qwen | 2048,4096 | 5 | threads=2, cores=2, max_freq=800 | 10 |
 | c1_f1600 |  | qwen | 2048,4096 | 5 | threads=1, cores=1, max_freq=1600 | 10 |
 | c1_f800 |  | qwen | 2048,4096 | 5 | threads=1, cores=1, max_freq=800 | 10 |
+
+## `configs/phase_cpu/D2.json`
+
+제목: 코어 수 확장성 보충 (3/5/7코어)
+
+목적: D1에서 비어 있던 3·5·7코어를 3600MHz에서 측정해, 코어 수를 늘릴 때 재계산 속도가 어디서부터 정비례에서 벗어나는지 확인한다.
+
+공통 설정: model=qwen, lengths=4096, repeats=5, storage=raw,lz4, cache=cold, evict=drop, n_predict=32, warmup=2, measure_disk=True, ctx=4192, server_verbosity=4
+
+| 조건 | 그룹 | 모델 | 길이 | 반복 | 바꾼 값 | 측정 횟수 |
+| --- | --- | --- | --- | --- | --- | --- |
+| c7_f3600 |  | qwen | 4096 | 5 | threads=7, cores=7, max_freq=3600 | 5 |
+| c5_f3600 |  | qwen | 4096 | 5 | threads=5, cores=5, max_freq=3600 | 5 |
+| c3_f3600 |  | qwen | 4096 | 5 | threads=3, cores=3, max_freq=3600 | 5 |
