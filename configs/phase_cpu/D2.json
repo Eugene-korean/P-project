@@ -1,0 +1,23 @@
+{
+  "stage": "D2",
+  "title": "코어 수 확장성 보충 (3/5/7코어)",
+  "purpose": "D1에서 비어 있던 3·5·7코어를 3600MHz에서 측정해, 코어 수를 늘릴 때 재계산 속도가 어디서부터 정비례에서 벗어나는지 확인한다.",
+  "common": {
+    "model": "qwen",
+    "lengths": "4096",
+    "repeats": 5,
+    "storage": "raw,lz4",
+    "cache": "cold",
+    "evict": "drop",
+    "n_predict": 32,
+    "warmup": 2,
+    "measure_disk": true,
+    "ctx": 4192,
+    "server_verbosity": 4
+  },
+  "conditions": [
+    {"name": "c7_f3600", "args": {"threads": 7, "cores": 7, "max_freq": "3600"}},
+    {"name": "c5_f3600", "args": {"threads": 5, "cores": 5, "max_freq": "3600"}},
+    {"name": "c3_f3600", "args": {"threads": 3, "cores": 3, "max_freq": "3600"}}
+  ]
+}
