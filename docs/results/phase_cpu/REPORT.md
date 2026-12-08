@@ -118,7 +118,7 @@ $$r \approx 14.7 \times \text{코어}^{0.95} \times \text{GHz}^{1.00} \quad (R^2
 - 효율은 90% 아래로 떨어지지 않았다. 특정 코어 수에서 갑자기 꺾이는 지점은 없고, 코어가 늘수록 조금씩 낮아지는 모양이다.
 - 3·5코어가 이웃보다 살짝 낮게 나온 것은 측정마다 생기는 흔들림 수준으로 보인다.
 
-![그림 4](plots/fig4_core_scaling.png)
+![그림 3](plots/fig3_core_scaling.png)
 
 ---
 
@@ -153,7 +153,7 @@ RAW 복원 총시간(`resume_total_ms`)은 두 부분으로 나뉜다.
 | 2코어 | 244배 | 334배 | 427배 | 565배 |
 | 1코어 | 384배 | 474배 | 561배 | **709배** |
 
-![그림 3](plots/fig3_recompute_vs_restore.png)
+![그림 4](plots/fig4_recompute_vs_restore.png)
 
 ### 5.3 저장 비용과 본전
 
