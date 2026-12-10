@@ -1,0 +1,3 @@
+model,n_tokens,storage,cache,runs,recompute_ms_mean,resume_total_ms_mean,speedup_mean,raw_bytes,lz4_bytes,all_match,recompute_ms_std,resume_total_ms_std,restore_ms_mean,restore_ms_std,save_total_ms_mean,save_total_ms_std,breakeven_reuse,prefill_tok_per_s,load_mb_per_s,rss_after_prefill_mb_mean,rss_after_restore_mb_mean,swap_after_prefill_mb_max,swap_after_restore_mb_max
+qwen,4096,lz4,cold,5,10900.138,179.408,60.76,50397812,49760582,True,10.170,9.821,8.376,0.116,209.712,31.788,0.0363,375.78,,669.2,669.5,0.0,0.0
+qwen,4096,raw,cold,5,10900.138,138.338,78.79,50397812,,True,10.170,24.490,114.985,24.345,209.712,31.788,0.0323,375.78,438.30,669.2,669.4,0.0,0.0
