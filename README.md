@@ -1,6 +1,6 @@
 # 온디바이스 LLM의 자원 한계 분석: KV Cache 저장·복원 vs 재계산
 
-SK하이닉스 기업 수요 과제 「Linux 환경 On-Device AI 워크로드 분석」 · 가천대학교 AI P-실무프로젝트 SW1분반 8조 · 2026.09 ~ 2026.12
+SK하이닉스 기업 수요 과제 「Linux 환경 On-Device AI 워크로드 분석」 · AI P-실무프로젝트 · 2026.09 ~ 2026.12
 
 ## 한 줄 결론
 
@@ -61,17 +61,6 @@ CPU가 약할수록 재계산이 비싸지므로, 실제 기기에서는 위 경
 | 자동화 | 조건 파일(JSON)을 push하면 GitHub Actions(self-hosted runner)가 실험을 실행하고 결과를 업로드 |
 | 관측 | 구간별 메모리·PSI·swap·OOM을 Prometheus로 수집, Grafana 대시보드로 확인 ([`monitoring/`](monitoring/README.md)) |
 
-## 재현 방법
-
-```bash
-# 1. 장비 구성 (한 번): docs/SETUP.md
-# 2. 조건 파일 하나 실행
-python scripts/run_sweep.py configs/phase2/D1.json
-# 3. 분석과 그래프
-python scripts/analyze_results.py && python scripts/plot_results.py
-```
-
-조건 파일 작성법은 [`docs/CONFIG_GUIDE.md`](docs/CONFIG_GUIDE.md), 팀 공용 장비 사용 규칙과 Actions 실행 방법은 [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
 
 ## 팀과 역할
 
