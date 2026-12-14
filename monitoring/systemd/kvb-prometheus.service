@@ -1,0 +1,14 @@
+[Unit]
+Description=Prometheus for KV bench (127.0.0.1:9090)
+After=kvb-exporter.service
+
+[Service]
+ExecStart=%h/aiwork/monitoring/prometheus/prometheus \
+  --config.file=%h/aiwork/P-project/monitoring/prometheus.yml \
+  --storage.tsdb.path=%h/aiwork/monitoring/prometheus-data \
+  --storage.tsdb.retention.time=180d \
+  --web.listen-address=127.0.0.1:9090
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=KV bench memory exporter (127.0.0.1:9101)
+
+[Service]
+ExecStart=%h/aiwork/venv/bin/python %h/aiwork/P-project/scripts/kvb_exporter.py --port 9101
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,15 @@
+# KV 벤치 메모리 관측 (M5-①). 127.0.0.1에서만 동작.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: kvb                 # scripts/kvb_exporter.py
+    scrape_interval: 1s           # Prefill 15초 동안 15개 점. 로드(0.3초)는 CSV의 직접 측정값을 씀
+    scrape_timeout: 900ms
+    static_configs:
+      - targets: ["127.0.0.1:9101"]
+
+  - job_name: prometheus          # Prometheus 자신 (관측 도구 부하 확인용)
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
