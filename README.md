@@ -95,7 +95,7 @@ CPU가 약할수록 재계산이 비싸지므로, 실제 기기에서는 위 경
 | 이준호 | CPU 자원 분석 실험, 벤치마크 자동화 환경 구축 | [`docs/results/phase_cpu/`](docs/results/phase_cpu/REPORT.md) |
 | 임현지 | SSD I/O 자원 분석 실험, 발표 진행 | [`docs/results/phase_rwspeed/`](docs/results/phase_rwspeed/KV_Cache_Restore_Experiment.md) |
 | 정유진 | Memory 자원 분석 실험, 시각화 결과물 도출 | [`configs/memory/`](configs/memory/) · [`monitoring/`](monitoring/README.md) · [`docs/results/phase2/`](docs/results/phase2/REPORT.md) |
-| 조유진 | Memory 자원 분석 실험, 프로젝트 총괄 | [`docs/results/phase_memory/`](docs/results/phase_memory/README.md) |
+| 조유진 | Memory 자원 분석 실험 | [`docs/results/phase_memory/`](docs/results/phase_memory/README.md) |
 
 기업 멘토: SK하이닉스 (대면 멘토링 2회, 이메일 피드백)
 
